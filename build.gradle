@@ -12,7 +12,7 @@ subprojects {
     version = '0.0.1-SNAPSHOT'
 
     java {
-        toolchain { languageVersion = JavaLanguageVersion.of(21) }
+        toolchain { languageVersion = JavaLanguageVersion.of(17) }
     }
 
     repositories { mavenCentral() }
@@ -45,7 +45,16 @@ subprojects {
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
 
+    // Java 17 은 OS 기본 인코딩으로 소스를 읽어 Windows(MS949)에서 한글이 깨진다
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
     tasks.named('test') { useJUnitPlatform() }
+
+    // 메서드 파라미터 이름을 컴파일 결과에 남김 (@RequestParam, @PathVariable 이름 연결용)
+    // -server 모듈은 Boot 플러그인이 자동으로 켜 주지만, common·core-domain은 직접 켜야 함
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs.add('-parameters')
+    }
 }
 
 // 이름이 -server로 끝나는 모듈 = 실행되는 서버
