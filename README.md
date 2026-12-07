@@ -43,6 +43,6 @@
 <p>🚧 프로젝트 완료 후 추가 예정</p>
 <hr/>
 <h2>🔗 7. 참고 링크</h2>
-<table><tr><th>구분</th><th>링크</th></tr><tr><td>🍃 백엔드 원본 저장소 (팀)</td><td><a href="https://github.com/main2-delivery/backend">바로가기</a></td></tr><tr><td>📱 고객 앱 저장소</td><td>(링크 기입)</td></tr><tr><td>📘 API 응답 · 에러 규칙</td><td><a href="docs/api-response.md">바로가기</a></td></tr><tr><td>🔐 인증 · 권한 규칙</td><td><a href="docs/auth.md">바로가기</a></td></tr><tr><td>🔄 서버 간 주문 이벤트</td><td><a href="docs/internal-events.md">바로가기</a></td></tr></table>
+<table><tr><th>구분</th><th>링크</th></tr><tr><td>🍃 백엔드 원본 저장소 (팀)</td><td><a href="https://github.com/main2-delivery/backend">바로가기</a></td></tr><tr><td>📱 고객 앱 저장소</td><td>추가 예정</td></tr><tr><td>📘 API 응답 · 에러 규칙</td><td><a href="docs/api-response.md">바로가기</a></td></tr><tr><td>🔐 인증 · 권한 규칙</td><td><a href="docs/auth.md">바로가기</a></td></tr><tr><td>🔄 서버 간 주문 이벤트</td><td><a href="docs/internal-events.md">바로가기</a></td></tr></table>
 <details><summary><b>⚙️ 로컬 실행 방법 (개발용)</b></summary><pre>docker compose up -d                 # MySQL, Redis, Prometheus, Grafana<br/>./gradlew :customer-server:bootRun   # 고객 서버 8081<br/>./gradlew :owner-server:bootRun      # 업주 서버 8082</pre><p>카카오 주소 변환에는 <code>.env</code>의 <code>KAKAO_REST_API_KEY</code>가 필요합니다. (없어도 서버는 실행되고 변환만 실패)</p></details>
 <br/><div align="center"><b>🛵 DDIP — 띱, 하고 도착하는 배달 🛵</b></div>
