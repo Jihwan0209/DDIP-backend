@@ -1,64 +1,123 @@
-# 띱 백엔드
+<div align="center">
+🛵 DDIP (띱)
 
-위치 기반 배달 주문·배차 플랫폼. Java 17, Spring Boot 4.1.3, Gradle 멀티 모듈.
+주문 · 배달 · 매장 관리를 하나로 묶은 위치 기반 배달 플랫폼
 
-## 모듈
-| 모듈 | 역할 | 포트 |
-|---|---|---|
-| common | 공통 응답, 임시 사용자 주입, 서버 간 REST 호출 | - |
-| core-domain | 고객·업주 서버가 함께 쓰는 엔티티 | - |
-| customer-server | 고객 API | 8081 |
-| owner-server | 업주 API | 8082 |
-| delivery-server | 배차·배달 (Sprint 2) | 8083 |
-| store-server | 매장 관리 시스템 (Sprint 2) | 8084 |
+내 주소를 기준으로 지금 배달 받을 수 있는 가게를 찾고, 주문부터 배달 완료 알림까지 한 흐름으로 이어지는 배달 서비스입니다.
 
-## 실행
-1. `docker compose up -d` (MySQL, Redis, Prometheus, Grafana)
-2. `./gradlew :customer-server:bootRun`
-3. `./gradlew :owner-server:bootRun`
+국비 정규 프로젝트 2차 · 5인 팀 · 2026.11.24 ~ 2026.12.28 (진행 중)
 
-접속 정보 기본값은 `docker-compose.yml`과 맞춰져 있어 `.env` 없이도 로컬에서 실행된다.
-값을 바꾸려면 `.env.example`을 `.env`로 복사해 수정한다. `.env`는 올리지 않는다.
+</div> <br/>
+📌 프로젝트 개요
+항목	내용
+서비스명	DDIP (띱)
+한 줄 소개	고객 · 사장님 · 배달을 각각의 서버로 나눠 서로 이벤트로 연결한 배달 플랫폼
+기간	2026.11.24 ~ 2026.12.28 (스프린트 단위 진행, Jira로 티켓 관리)
+인원	5명
+내 역할	고객 도메인 백엔드 (배달 주소 · 가게 탐색 · 리뷰 · 알림) + 고객 앱 화면 연동
+왜 만들었나
+배달 앱은 누구나 써 본 서비스라 도메인을 익히는 데 시간을 줄이고, 서버 설계 자체에 집중할 수 있다고 판단했습니다.
+"주소 → 배달 가능한 가게 → 주문 → 배달 → 알림"처럼 한 요청이 여러 서버를 거쳐 가는 흐름을 직접 설계해 보는 것이 목표입니다.
+고객 · 업주 · 배달 · 매장 관리를 모듈(서버) 단위로 분리하고, 서버끼리는 주문 이벤트로 통신하도록 구성했습니다.
+<br/>
+👥 팀 구성
+이름	담당
+신승민	팀장 · (담당 영역 기입)
+김지환	고객 A — 배달 주소, 가게 목록 · 상세 · 메뉴판, 리뷰, 알림센터 · FCM 푸시
+조현우	고객 B — (담당 영역 기입)
+김두현	업주 — (담당 영역 기입)
+정형진	(담당 영역 기입)
+<br/>
+🛠 기술 스택
 
-### .env 읽기와 카카오 키
-- 고객·업주 서버는 `spring.config.import`로 `backend/.env`를 직접 읽는다 (Spring은 `.env`를 자동으로 읽지 않음).
-- 주소 → 좌표 변환(`common`의 `GeoCodingService`)은 카카오 REST API 키가 필요하다. 팀 공용 키를 개인 메시지로 받아 `.env`에 넣는다.
-  ```
-  KAKAO_REST_API_KEY=받은키
-  ```
-- 키가 비어 있어도 서버는 뜬다. 이때 주소 → 좌표 변환만 실패(400)로 처리된다.
+Backend
 
-## 측정 (Before/After)
-| 도구 | 주소 | 용도 |
-|---|---|---|
-| Prometheus | http://localhost:9090 | 서버 4개의 수치를 5초마다 수집. `Status > Targets`에서 서버가 `UP`인지 확인 |
-| Grafana | http://localhost:3000 (admin / admin) | 수치를 그래프로 확인. Prometheus는 이미 연결되어 있다 |
-| k6 | 명령으로 실행 | 부하를 걸어 응답 시간·실패율 측정 |
+이미지 표시 이미지 표시 이미지 표시 이미지 표시 이미지 표시 이미지 표시
 
-k6 실행: `docker compose run --rm k6 run /scripts/smoke.js`
-스크립트는 `k6/` 폴더에 두고, `smoke.js`를 복사해 자기 API에 맞게 고쳐 쓴다.
-k6 결과는 터미널에 요약이 나오고 Prometheus에도 쌓여 Grafana에서 볼 수 있다.
+Database · Infra
 
-측정 순서: 수정 전 코드로 k6 실행 → 결과·그래프 캡처(Before) → 코드 수정 → 같은 스크립트로 다시 실행 → 캡처(After).
-서버는 도커 밖(로컬)에서 실행하고, 도커 안의 도구들이 `host.docker.internal`로 접속한다.
+이미지 표시 이미지 표시 이미지 표시 이미지 표시 이미지 표시 이미지 표시 이미지 표시
 
-## 폴더 규칙
-계층 먼저, 그 안에서 기능 폴더로 나눈다.
-`controller/order`, `service/order`, `repository/order`, `dto/order`
-엔티티는 서버 모듈이 아니라 `core-domain`에 둔다.
+Client · 외부 연동
 
-## 규칙 문서
-| 문서 | 내용 |
-|---|---|
-| [docs/api-response.md](docs/api-response.md) | 응답 모양, 에러 코드 만들기·던지기, 상태 코드 고르는 기준 |
-| [docs/auth.md](docs/auth.md) | 인증·권한 사용법: 로그인 쿠키, URL 규칙, 실패 응답, 내 것인지 확인(`StoreOwnershipChecker`), 로컬 테스트 헤더 |
-| [docs/security-migration.md](docs/security-migration.md) | 시큐리티 도입 이후 팀원별 할 일 (프론트 쿠키 연동, 컨트롤러·서비스 정리) |
-| [docs/internal-events.md](docs/internal-events.md) | 서버 간 주문 이벤트(`OrderEvent`), `/internal/**` 공유 키, 새 이벤트 추가 방법 |
+이미지 표시 이미지 표시 이미지 표시
 
-## 브랜치
-`main`에는 PR로만 반영한다. 작업 브랜치 이름은 `feature/번호-설명` 또는 `feature/설명` (예: `feature/33-order-create`, `feature/order-create`).
+외부 API	용도
+카카오 로컬 API	주소 · 장소 검색, 주소 ↔ 좌표 변환
+카카오맵	지도에서 배달 위치 확인 · 조정
+Firebase Cloud Messaging	주문 상태 푸시 알림
+<br/>
+🧩 내가 맡은 기능 (고객 A)
+📍 배달 주소
+카카오 주소 검색 + 장소 검색 결과를 합쳐 중복을 제거하고, 건물명이나 일부 단어만 입력해도 후보가 나오도록 구현
+현재 위치로 찾기: 폰 GPS 좌표 → 카카오 좌표→주소 변환
+지도 가운데 핀을 고정하고 지도를 끌어서 배달 위치를 맞추는 위치 확인 화면
+좌표 없이 저장 요청이 와도 서버에서 좌표를 채워 가게 거리 계산이 깨지지 않게 보장
+마지막 주소 1개는 삭제 불가, 기본 주소 삭제 시 다른 주소를 자동으로 기본 지정
+카카오 API 키는 앱이 아닌 서버 환경 변수에만 두고, 앱은 우리 서버만 호출
+🏪 가게 목록 · 상세 · 메뉴판
+내 기본 주소 기준으로 지금 배달 가능한 가게만 조회
+가장 큰 배달 반경으로 사각형 범위를 잡아 DB에서 후보만 조회
+후보마다 실제 거리를 계산해 가게별 배달 반경 안인 곳만 남김
+영업 중 → 가까운 순으로 정렬 후 20개씩 페이지 처리
+페이지에 나온 가게들의 평점 · 리뷰 수는 쿼리 1번으로 채움
+후보 범위가 5km로 고정돼 반경이 큰 가게가 빠지던 버그를 찾아 수정
+홈 카테고리 14개, 메뉴판은 숨김 · 삭제 메뉴 제외 + 대표 메뉴 우선
+⭐ 리뷰
+배달 완료된 내 주문에만, 주문 1건당 리뷰 1개 (DB 유니크 제약으로 이중 보장)
+리뷰 목록 · 평균 별점 · 개수 조회, 내 리뷰 수정 · 삭제
+🔔 알림센터 · 푸시
+주문 접수 · 조리 완료 · 배달 출발 · 도착 시 알림 저장 + FCM 푸시 발송
+알림 목록 · 읽음 처리
+🔐 공통으로 지킨 규칙
+사용자 id는 요청 값이 아니라 JWT에서 꺼낸 로그인 사용자(LoginUser)만 사용
+조회는 항상 "번호 + 내 id" 조건 → 남의 주소 · 리뷰 · 알림은 404
+응답은 { success, data, error } 형태로 통일, 예외는 전역 핸들러에서 같은 형식으로 변환
 
-## 커밋 메시지
-`종류: 내용` 형식으로 쓴다. Jira 번호는 붙이지 않거나, 붙일 때는 `DUDU-` 없이 번호만 쓴다.
-예: `feat: 주문 생성 API`, `feat: 주문 생성 API (#33)`, `fix: 장바구니 수량 검증`
-종류: `feat`(기능), `fix`(수정), `refactor`(구조 개선), `docs`(문서), `test`(테스트), `chore`(설정·빌드)
+진행 예정: Geohash 기반 배달 가능 가게 탐색 · 정렬, 가게 목록 캐시, 초성 · 오타 보정 검색
+
+<br/>
+🏗 서비스 아키텍처
+<p align="center"><img src="docs/images/ddip-architecture.png" width="100%" alt="DDIP Architecture"/></p>
+🔹 아키텍처 구성
+계층	구성 요소	역할
+Client	Flutter (고객 앱) · 업주 웹	고객 주문 · 주소 · 리뷰 화면, 사장님 가게 · 메뉴 · 주문 관리 화면
+Server	Spring Boot · JPA · Spring Security(JWT)	고객 / 업주 / 배달 / 매장 서버를 Gradle 멀티 모듈로 분리, REST API 제공
+서버 간 통신	주문 이벤트(OrderEvent) · /internal/**	주문 상태가 바뀌면 다른 서버로 이벤트 전달 (공유 키로 내부 호출만 허용)
+Data	MySQL · Flyway · Redis	서비스 데이터 저장, 스키마 버전 관리, Refresh 토큰 · 캐시
+External	카카오 로컬 · 지도 · Firebase FCM · 토스페이먼츠	주소 검색 · 좌표 변환, 주문 상태 푸시, 결제
+Dev · Monitoring	Docker Compose · Prometheus · Grafana · k6	로컬 인프라, 서버 지표 수집 · 그래프, 부하 테스트 Before / After
+🔹 데이터 흐름
+고객 앱 ── (HTTPS + JWT 쿠키) ──▶ customer-server ──▶ MySQL / Redis
+                                      │
+                                      ├──▶ 카카오 로컬 API (주소 → 좌표)
+                                      │
+                                      └── 주문 이벤트 ──▶ owner-server ──▶ delivery-server
+                                                                              │
+고객 앱 ◀────────── Firebase FCM (접수 · 조리 완료 · 배달 출발 · 도착) ◀────────┘
+<br/>
+🎬 시연 영상
+
+프로젝트 완료 후 추가 예정
+
+<br/>
+🔗 참고 링크
+구분	링크
+🍃 백엔드 원본 저장소 (팀)	main2-delivery/backend
+📱 고객 앱 저장소	(링크 기입)
+📘 API 응답 · 에러 규칙	docs/api-response.md
+🔐 인증 · 권한 규칙	docs/auth.md
+🔄 서버 간 주문 이벤트	docs/internal-events.md
+<br/> <details> <summary><b>⚙️ 로컬 실행 방법 (개발용)</b></summary>
+bash
+docker compose up -d                 # MySQL, Redis, Prometheus, Grafana
+./gradlew :customer-server:bootRun   # 고객 서버 8081
+./gradlew :owner-server:bootRun      # 업주 서버 8082
+접속 정보 기본값은 docker-compose.yml과 맞춰져 있어 .env 없이도 실행됩니다.
+주소 ↔ 좌표 변환에는 카카오 REST API 키가 필요합니다. .env에 KAKAO_REST_API_KEY=키를 넣어 주세요. (키가 없어도 서버는 뜨고 변환만 실패합니다.)
+성능 측정: Prometheus localhost:9090, Grafana localhost:3000, k6 docker compose run --rm k6 run /scripts/smoke.js
+</details> <br/> <div align="center">
+
+DDIP — 띱, 하고 도착하는 배달 🛵
+
+</div>
